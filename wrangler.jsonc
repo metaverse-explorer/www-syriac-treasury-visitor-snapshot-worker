@@ -1,0 +1,86 @@
+/**
+ * For more details on how to configure Wrangler, refer to:
+ * https://developers.cloudflare.com/workers/wrangler/configuration/
+ */
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "www-syriac-treasury-visitor-snapshot-worker",
+	"main": "src/index.js",
+	"compatibility_date": "2026-06-21",
+	"observability": {
+		"enabled": true
+	},
+	// 在 Cloudflare Dashboard 找到的 Account ID
+	"account_id": "bcfcee459f517769080b231f27067326",
+	"triggers": {
+		"crons": [
+			"1 0 * * *"
+		]
+	},
+	// 全局环境变量（可放占位，或在 Dashboard/secret 中设置）
+	"vars": {
+		"VISITOR_URL": "https://hzekvhq8.api.sanity.io/v2021-10-21/data/query/dev?query=*%5B_type+%3D%3D+%22post%22+%26%26+%21%28_id+in+path%28%22drafts.**%22%29%29%5D%7B%0A++++++_id%2C+++++++++++++++++%0A++++++%22visitorCount%22%3Astats-%3EvisitorCount%2C%0A+%7D%0A+++++++++++"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "VISITOR_KV",
+			"id": "4bad048090e84a3eb3e54a882b271f51"
+		}
+	],
+	// 可选的环境配置（production 环境示例）
+	"env": {
+		"production": {
+			// KV 命名空间绑定，binding 为代码中使用的 env 名称，id 为 Dashboard 上的 Namespace ID
+			"kv_namespaces": [
+				{
+					"binding": "VISITOR_KV",
+					"id": "9e07a9fb0bad4e6fb0fe931e406ce198"
+				}
+			],
+			"routes": [
+				{
+					"pattern": "static.syriac-treasury.work",
+					"zone_name": "syriac-treasury.work",
+					"custom_domain": true,
+					"enabled": true,
+					"previews_enabled": false
+				}
+			],
+			"vars": {
+				"VISITOR_URL": "https://hzekvhq8.api.sanity.io/v2021-10-21/data/query/production?query=*%5B_type+%3D%3D+%22post%22+%26%26+%21%28_id+in+path%28%22drafts.**%22%29%29%5D%7B%0A++++++_id%2C+++++++++++++++++%0A++++++%22visitorCount%22%3Astats-%3EvisitorCount%2C%0A+%7D%0A+++++++++++"
+			}
+		}
+	},
+	"upload_source_maps": true,
+	"compatibility_flags": [
+		"nodejs_compat"
+	]
+	/**
+	 * Smart Placement
+	 * https://developers.cloudflare.com/workers/configuration/smart-placement/#smart-placement
+	 */
+	// "placement": {  "mode": "smart" }
+	/**
+	 * Bindings
+	 * Bindings allow your Worker to interact with resources on the Cloudflare Developer Platform, including
+	 * databases, object storage, AI inference, real-time communication and more.
+	 * https://developers.cloudflare.com/workers/runtime-apis/bindings/
+	 */
+	/**
+	 * Environment Variables
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#environment-variables
+	 * Note: Use secrets to store sensitive data.
+	 * https://developers.cloudflare.com/workers/configuration/secrets/
+	 */
+	// "vars": {  "MY_VARIABLE": "production_value" }
+	/**
+	 * Static Assets
+	 * https://developers.cloudflare.com/workers/static-assets/binding/
+	 */
+	// "assets": {  "directory": "./public/",  "binding": "ASSETS" }
+	/**
+	 * Service Bindings (communicate between multiple Workers)
+	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
+	 */
+	// "services": [  {   "binding": "MY_SERVICE",   "service": "my-service"  } ]
+}

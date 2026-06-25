@@ -1,0 +1,14 @@
+{
+  "name": "www-syriac-treasury-visitor-snapshot-worker",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "pro": "wrangler deploy --env production",
+    "dev": "wrangler dev --test-scheduled",
+    "start": "wrangler dev --test-scheduled"
+  },
+  "devDependencies": {
+    "wrangler": "^4.103.0"
+  }
+}
